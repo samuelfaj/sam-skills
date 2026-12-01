@@ -1,4 +1,4 @@
 interface:
   display_name: "Sam Plan"
-  short_description: "Executable plans and optional visual client proposal PDFs"
-  default_prompt: "Use $sam-plan to study this task and freeze an executable plan. Add a visual client proposal PDF when requested."
+  short_description: "Executable plans plus a visual PDF with mockups"
+  default_prompt: "Use $sam-plan to study this task and freeze an executable plan. Always finish with a visual PDF with mockups of every screen and state."

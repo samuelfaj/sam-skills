@@ -693,8 +693,8 @@ def validate_report(
     # depends_on acyclicity
     if step_ids:
         graph = {
-            sid: list(item.get("_depends_on") or [])
-            for sid, item in zip(step_ids, step_items)
+            str(item.get("id")): list(item.get("_depends_on") or [])
+            for item in step_items
         }
         visiting: set[str] = set()
         visited: set[str] = set()
@@ -1180,6 +1180,11 @@ def main() -> int:
         help="Also require rendered HTML files on disk under output.plan_dir",
     )
     parser.add_argument(
+        "--require-pdf",
+        action="store_true",
+        help="Also require proposta-cliente.pdf and PNG mockups under output.plan_dir",
+    )
+    parser.add_argument(
         "--repo-root",
         type=Path,
         default=None,
@@ -1213,6 +1218,13 @@ def main() -> int:
         repo_root=repo_root,
         check_locators=args.check_locators or repo_root is not None,
     )
+    if args.require_pdf:
+        plan_dir = Path(str((report.get("output") or {}).get("plan_dir") or ""))
+        pdf = plan_dir / "proposta-cliente.pdf"
+        if not pdf.is_file() or not pdf.read_bytes().startswith(b"%PDF"):
+            errors.append("--require-pdf needs a valid plan_dir/proposta-cliente.pdf")
+        if not list((plan_dir / "client-pdf" / "mockups").glob("*.png")):
+            errors.append("--require-pdf needs PNG mockups in plan_dir/client-pdf/mockups")
     if errors:
         print("INVALID")
         for error in errors:

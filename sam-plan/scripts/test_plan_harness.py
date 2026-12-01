@@ -607,6 +607,31 @@ def main() -> int:
             raise AssertionError(render_result.stderr)
         assert_valid(standard_dir / "plan-report.json", require_html=True)
 
+        # PDF gate: a plan without PDF and mockups must fail, with both present it passes
+        pdf_cmd = [sys.executable, "-B", str(SCRIPTS / "validate_plan_report.py"),
+                   str(standard_dir / "plan-report.json"), "--require-pdf"]
+        if "--require-pdf needs a valid" not in run(pdf_cmd, check=False).stdout:
+            raise AssertionError("--require-pdf accepted a plan with no PDF")
+        (standard_dir / "client-pdf" / "mockups").mkdir(parents=True)
+        (standard_dir / "client-pdf" / "mockups" / "01.png").write_bytes(b"\x89PNG")
+        (standard_dir / "proposta-cliente.pdf").write_bytes(b"%PDF-1.4\n")
+        if run(pdf_cmd, check=False).returncode != 0:
+            raise AssertionError("--require-pdf rejected a plan with PDF and mockups")
+
+        # A long acyclic dependency chain must never be reported as a cycle
+        chain = deepcopy(standard)
+        base_step = chain["steps"][0]
+        chain["steps"] = []
+        for n in range(1, 9):
+            step = deepcopy(base_step)
+            step["id"] = f"S-{n:03d}"
+            step["depends_on"] = [f"S-{n-1:03d}"] if n > 1 else []
+            chain["steps"].append(step)
+        chain_path = root / "chain.json"
+        write_report(chain_path, chain)
+        if "acyclic" in validate(chain_path).stdout:
+            raise AssertionError("acyclic step chain reported as a cycle")
+
         # Risk flags require council runs
         risk_ok = base_risk_council_report(str(root / "risk-ok"))
         risk_ok_path = root / "risk-ok.json"

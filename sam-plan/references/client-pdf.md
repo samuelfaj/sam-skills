@@ -1,6 +1,6 @@
-# Client-facing delivery PDF
+# Visual delivery PDF (always)
 
-Input: a client message in their own words. Use the current product workspace and known test environment by default. Accept a repository, test URL, brand assets, or reference PDFs when supplied. Read provided PDFs for layout and narrative direction, not as evidence about the target product. Work locally; the PDF is for the user to review and send.
+This PDF is produced for every plan, not only on request. Input: a client message in their own words. Use the current product workspace and known test environment by default. Accept a repository, test URL, brand assets, or reference PDFs when supplied. Read provided PDFs for layout and narrative direction, not as evidence about the target product. Work locally; the PDF is for the user to review and send.
 
 ## Study the current system
 
@@ -26,3 +26,13 @@ Put the provenance label on the page beside each visual, in the client's languag
 - Return the PDF path and page count, what was observed versus proposed, whether GPT Image was used, and what still blocks validation or delivery. If rendering or review cannot be completed, state the blocker instead of presenting an unverified PDF as ready.
 
 Example: `/sam-plan --client-pdf "Precisamos emitir carta de correção sem cancelar a nota quando a alteração for permitida."` Trace how issued invoices are viewed and canceled in the target system. Show the proposed entry point, correction form, status and history, plus what happens when a correction is ineligible or rejected. Treat any reported penalty or date as pending until verified for the applicable jurisdiction and document type.
+
+## Mockup standard (mandatory)
+
+- Cover every screen and state the plan introduces or changes: main path, alternatives, empty, error, success and undo. Trace each success criterion to a page showing it; a criterion with no visual is a gap to state on the closing page.
+- Build mockups as local HTML/CSS rendered to PNG with Playwright at device scale 2, saved in `<PLAN_DIR>/client-pdf/mockups/`. Use the product's tokens when verified, a neutral style otherwise. Fictional data only; label each image **Mockup proposto · não implementado** (or the user's language equivalent).
+- Mobile flows: a phone frame per step, one-line step captions, big touch targets, no tiny text. Compose 2 phones side by side per `pair` page (about 130 mm wide each) instead of 3-4 small phones; a lone image on a page is a defect.
+- Scanner or camera frames, printed labels and QR codes must be real: draw frame lines inside the frame and never over its text; generate QR with a local library, not a pattern.
+- Non-UI plans: draw the flow, data or architecture as a diagram image with the same labeling.
+- Review rendered mockups on a contact sheet before building the PDF; fix clipped text, overlapped lines and empty frames.
+- Keep the mockup generator and `spec.json` in `client-pdf/` so the PDF can be regenerated. After publishing, run the validator with `--require-pdf`.

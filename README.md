@@ -66,8 +66,9 @@ the requested behavior.
 - `sam-plan`: conduct task study and emit a machine freeze plan (goal, thesis,
   steps, evidence, status) plus a required light-theme HTML pack for humans;
   assertive investigation first, council only on risk triggers.
-  Use `/sam-plan --client-pdf "<client message>"` in the product workspace to
-  add a client-facing visual proposal. Install `sam-pdf` alongside `sam-plan`.
+  Every plan also ships `proposta-cliente.pdf`, a visual document with mockups
+  of every screen and state, built with `sam-pdf` (install it alongside
+  `sam-plan`); the validator's `--require-pdf` gate enforces it.
 - `sam-council`: rapidly triage or fully falsify consequential
   system-development plans through portable blind reviews, bounded responses,
   maximum safe parallelism, and evidence-weighted decision gates;
