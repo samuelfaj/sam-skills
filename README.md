@@ -38,6 +38,9 @@ the requested behavior.
 - `sam-pivot`: replan autonomously around blocked methods or stale plans while
   building the best working version of a requested product. Explicit invocation
   only: `/sam-pivot`, `$sam-pivot`, or `@sam-pivot`.
+- `sam-task-creator`: turn a request or plan into evidence-backed tasks with
+  testable acceptance criteria and dependencies. `/sam-task-creator` drafts a
+  backlog; add an explicit tracker and project to publish it.
 - `sam-create-feature`: deliver a new capability from frozen requirements to
   validated behavior proof.
 - `sam-fix-bug`: reproduce, diagnose, minimally repair, and regression-test

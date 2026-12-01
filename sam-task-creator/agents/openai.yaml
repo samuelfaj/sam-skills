@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sam Task Creator"
+  short_description: "Turn verified requirements into testable backlog tasks"
+  default_prompt: "Use $sam-task-creator to trace this request through the affected systems and draft testable tasks with clear dependencies. Publish only if requested."
