@@ -47,12 +47,12 @@ def screen(path: Path, size: tuple[int, int], bands: int) -> None:
     im.save(path)
 
 
-def spec(tmp: Path, pages: list[dict]) -> Path:
+def spec(tmp: Path, pages: list[dict], **overrides) -> Path:
     path = tmp / "spec.json"
     path.write_text(json.dumps({
         "title": "Fixture", "lang": "pt-BR", "page_size": "A4", "orientation": "landscape",
         "roles": {"patient": {"label": "Paciente", "tone": "blue"}},
-        "pages": pages,
+        "pages": pages, **overrides,
     }), encoding="utf-8")
     return path
 
@@ -63,11 +63,12 @@ def test_build(tmp: Path) -> Path:
     screen(tmp / "tall.png", (1400, 4200), 28)
     screen(tmp / "phone.png", (780, 1688), 8)
     pages = [
-        {"kind": "cover", "title": "Como funciona", "subtitle": "Telas reais", "meta": "Teste"},
+        {"kind": "cover", "title": "Como funciona", "subtitle": "Telas reais", "meta": "Teste",
+         "image": {"src": "wide.png", "label": "Ilustração gerada"}},
         {"kind": "cards", "section": "Visão geral", "title": "Passos", "numbered": True,
          "cards": [{"title": "Um", "text": "Primeiro"}, {"title": "Dois", "text": "Segundo"}]},
         {"kind": "single", "section": "1 · App", "role": "patient", "title": "Início",
-         "text": ["Texto curto."], "image": {"src": "wide.png", "crop": {"left": 200}, "trim": True}},
+         "text": ["Texto curto."], "image": {"src": "wide.png", "label": "Mockup proposto", "crop": {"left": 200}, "trim": True}},
         {"kind": "pair", "section": "1 · App", "role": "patient", "title": "Antes e depois",
          "text": "Duas telas.", "images": [{"src": "wide.png", "label": "Antes"}, {"src": "wide.png", "label": "Depois"}]},
         {"kind": "split", "section": "1 · App", "title": "Página longa", "image": {"src": "tall.png", "parts": 3}},
@@ -75,12 +76,18 @@ def test_build(tmp: Path) -> Path:
          "images": [{"src": "phone.png", "label": f"Tela {i}"} for i in range(4)]},
         {"kind": "list", "section": "Próximos passos", "title": "Falta ajustar", "items": ["Um item", "Outro item"]},
     ]
-    result = run(BUILD, spec(tmp, pages), "--out", tmp / "out")
+    theme = {"paper": "#111722", "ink": "#fff", "primary": "#ffcb70", "muted": "#c6cdd9",
+             "bg": "#1e2635", "line": "#44516a"}
+    result = run(BUILD, spec(tmp, pages, theme=theme), "--out", tmp / "out")
     check(result.returncode == 0, f"a valid spec must build: {result.stderr}")
     html = (tmp / "out" / "doc.html").read_text(encoding="utf-8")
     check(html.count('class="page') == len(pages), "one fixed-size page per spec entry, nothing merged or dropped")
     check("@page{size:297mm 210mm" in html, "A4 landscape must reach the printer as the CSS page size")
     check("role-patient{background" in html and 'class="role role-patient"' in html, "role badges carry their tone")
+    check('src="img/p001-1.jpg"' in html and (tmp / "out" / "img" / "p001-1.jpg").is_file(),
+          "cover art is prepared locally so the PDF does not depend on its original path")
+    check("<figcaption>Ilustração gerada</figcaption>" in html and "<figcaption>Mockup proposto</figcaption>" in html,
+          "the cover and single-screen pages distinguish generated visuals from proposed screens")
     parts = sorted((tmp / "out" / "img").glob("p005-1-*.jpg"))
     check(len(parts) == 3, "a tall screen split into 3 parts so it stays readable")
     tall = Image.open(tmp / "tall.png").convert("L")
@@ -102,6 +109,12 @@ def test_build(tmp: Path) -> Path:
     check(role.returncode == 1 and "unknown role" in role.stderr, "an undeclared role must not render an unstyled badge")
     kind = run(BUILD, spec(tmp, [{"kind": "poster", "title": "x"}]), "--out", tmp / "bad")
     check(kind.returncode == 1 and "unknown kind" in kind.stderr, "an unknown layout must not be skipped silently")
+    plain_out = tmp / "plain"
+    plain = run(BUILD, spec(tmp, [{"kind": "cover", "title": "Sem ilustração"}]), "--out", plain_out)
+    check(plain.returncode == 0, "the document can still be built without an image provider")
+    plain_html = (plain_out / "doc.html").read_text(encoding="utf-8")
+    check('class="page cover"' in plain_html and '<img ' not in plain_html and '--paper:#ffffff' in plain_html,
+          "ordinary documents keep the original cover and white paper without any opt-in")
     return tmp / "out" / "doc.html"
 
 
@@ -159,6 +172,9 @@ def test_check(tmp: Path, pdf: Path | None) -> None:
     report = json.loads(ok.stdout)
     check(ok.returncode == 0 and not report["problems"], f"the fixture PDF passes: {ok.stdout}")
     check(len(report["sheets"]) == 1 and Path(report["zoomed"][0]).is_file(), "contact sheets and zoom renders exist for review")
+    with Image.open(report["zoomed"][0]) as rendered:
+        check(rendered.convert("RGB").getpixel((30, 30)) == (17, 23, 34),
+              "dark paper prints behind light copy on interior pages")
     wrong = run(CHECK, pdf, "--sheets", tmp / "sheets2", "--pages", 8, "--size", "Letter")
     problems = json.loads(wrong.stdout)["problems"]
     check(wrong.returncode == 1 and any("expected 8 pages" in p for p in problems), "a missing page is caught")

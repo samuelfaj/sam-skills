@@ -35,6 +35,7 @@ THEME_DEFAULTS = {
     "muted": "#5e6b65",
     "line": "#d7e4f0",
     "bg": "#f2f7fc",
+    "paper": "#ffffff",
 }
 SHOT_KINDS = {"single", "pair", "stack", "split", "phones", "grid"}
 MAX_WIDTH = {"phones": 700, "grid": 1000, "split": 1400}
@@ -137,11 +138,11 @@ def bar(spec: dict, page: dict, number: int) -> str:
     )
 
 
-def figure(item: dict, label: str | None, grow: float | None = None) -> str:
+def figure(item: dict, label: str | None, grow: float | None = None, *, alt: str = "") -> str:
     """`grow` sizes stacked screenshots by their shape so a short panel is not inflated."""
     caption = f"<figcaption>{esc(label)}</figcaption>" if label else ""
     style = f' style="flex:{grow:.3f} 1 0"' if grow else ""
-    return f'<figure class="shot labeled"{style}>{caption}<div class="frame fit">{img(item, label or "")}</div></figure>'
+    return f'<figure class="shot labeled"{style}>{caption}<div class="frame fit">{img(item, alt or label or "")}</div></figure>'
 
 
 def shot_page(spec: dict, page: dict, number: int, files: list[list[dict]]) -> str:
@@ -149,9 +150,10 @@ def shot_page(spec: dict, page: dict, number: int, files: list[list[dict]]) -> s
     title = esc(page["title"])
     images = page.get("images") or [page["image"]]
     if kind == "single":
+        visual = figure(files[0][0], images[0].get("label"), alt=page["title"])
         body = (
             f'<div class="single"><div class="copy"><h2>{title}</h2>{paras(page.get("text"))}</div>'
-            f'<figure class="shot fit">{img(files[0][0], page["title"])}</figure></div>'
+            f'{visual}</div>'
         )
     else:
         if kind == "split":
@@ -170,13 +172,15 @@ def shot_page(spec: dict, page: dict, number: int, files: list[list[dict]]) -> s
     return f'<section class="page" data-kind="{kind}">{bar(spec, page, number)}<div class="body">{body}</div></section>'
 
 
-def cover_page(spec: dict, page: dict) -> str:
+def cover_page(page: dict, visual: str = "") -> str:
     brand = f'<div class="brand">{esc(page["brand"])}</div>' if page.get("brand") else ""
-    return (
-        f'<section class="page cover"><div class="cover-in">{brand}<h1>{esc(page["title"])}</h1>'
+    copy = (
+        f'{brand}<h1>{esc(page["title"])}</h1>'
         f'<p class="sub">{esc(page.get("subtitle", ""))}</p><p class="meta">{esc(page.get("meta", ""))}</p>'
-        f"</div></section>"
     )
+    if visual:
+        return f'<section class="page cover cover-visual"><div class="cover-in"><div>{copy}</div>{visual}</div></section>'
+    return f'<section class="page cover"><div class="cover-in">{copy}</div></section>'
 
 
 def number_tag(index: int, numbered: bool) -> str:
@@ -267,7 +271,12 @@ def build(spec_path: Path, out: Path) -> dict:
     for number, page in enumerate(pages, start=1):
         kind = page.get("kind")
         if kind == "cover":
-            rendered.append(cover_page(spec, page))
+            image = page.get("image")
+            visual = ""
+            if image:
+                item, = prepare(spec_dir, out, image, kind, f"p{number:03d}-1")
+                visual = figure(item, image.get("label"))
+            rendered.append(cover_page(page, visual))
         elif kind == "cards":
             rendered.append(cards_page(spec, page, number))
         elif kind == "list":

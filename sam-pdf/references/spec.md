@@ -26,7 +26,7 @@
 ```
 
 - Paths are relative to the spec file. `page_size` is `A4` or `Letter`; `orientation` is `landscape` (default, best for screenshots) or `portrait` (text-heavy reports).
-- Take theme colors and font files from the product's own design tokens and self-hosted fonts. Fonts must be local files; a web font URL fails in an offline print.
+- Take theme colors and font files from the product's own design tokens and self-hosted fonts. Fonts must be local files; a web font URL fails in an offline print. `theme.paper` sets the page background (default white); for dark pages, also set contrasting `ink`, `muted`, `primary`, `line` and `bg`.
 - `roles` label who sees or does each screen. Tones: `blue`, `green`, `amber`, `gray`, `red`. A page may name only declared roles.
 
 Common page fields: `section` (chapter label shown in the header, e.g. `"3 · Questionário"`), `role`, `title`, `text` (one string or a list of short paragraphs). Page numbers are automatic.
@@ -35,7 +35,7 @@ Common page fields: `section` (chapter label shown in the header, e.g. `"3 · Qu
 
 | Kind | Use for | Fields |
 | --- | --- | --- |
-| `cover` | First page | `brand`, `title`, `subtitle`, `meta` (audience and date) |
+| `cover` | First page | `brand`, `title`, `subtitle`, `meta` (audience and date), optional `image` |
 | `cards` | Journey overview, principles, safety net | `cards: [{title, text}]`, `columns` (default 3), `numbered`, `intro`, `note: {title, items}` |
 | `list` | Open items, next steps | `items`, `intro`, `numbered` (default true) |
 | `single` | One important screen; copy column on the left | `image` |
@@ -49,7 +49,7 @@ Order chapters the way the reader lives the flow, not by system module. Open wit
 
 ## Image options
 
-Applied in this order: `crop` -> `trim` -> `keep_width` -> `height_ratio` -> split -> downscale.
+`label` is a visible caption for cover, single, pair, stack, phones, and grid images. For split pages, put shared provenance in the page text. Applied in this order: `crop` -> `trim` -> `keep_width` -> `height_ratio` -> split -> downscale.
 
 - `crop: {"left": 488, "top": 0, "right": 0, "bottom": 0}` removes pixels from each edge. Use it to drop an app sidebar that repeats on every screen; keep the sidebar on the first screen of each area so the reader learns where they are.
 - `trim: true` removes empty borders that match the bottom-right corner color.

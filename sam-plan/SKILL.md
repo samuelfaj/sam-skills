@@ -1,11 +1,15 @@
 ---
 name: sam-plan
-description: "Study a task and produce a validated plan freeze, a descriptive human-first HTML plan, and an executable agent-plan.md handoff; council only on risk triggers. Use when the user runs /sam-plan, asks for an implementation plan, or needs pre-implementation planning before sam-task."
+description: "Study a task and produce a validated plan freeze, a human-first HTML plan, and an executable agent handoff. Use for /sam-plan or pre-implementation planning. Also use when asked to turn a client request into a visual delivery proposal PDF, grounded in the existing system and illustrated with screenshots, mockups, and GPT Image."
 ---
 
 # Sam Plan
 
 Turn one planning prompt into a conducted inquiry and decision freeze with three complementary artifacts: `plan-report.json` as the validated source of truth, a descriptive, human-first HTML plan, and `agent-plan.md` as a concise, executable handoff for coding agents. The HTML and Markdown must communicate the same decisions and scope; neither replaces the JSON gate.
+
+## Client PDF Mode
+
+When the user asks for a client-facing PDF, or runs `/sam-plan --client-pdf`, follow [references/client-pdf.md](references/client-pdf.md) in addition to the plan workflow below. Reuse the study for both audiences. The PDF is a separate deliverable, not a replacement for the validated plan artifacts. Ordinary planning and parent handoffs keep their existing output contract.
 
 ## Non-Negotiable Contract
 
@@ -22,8 +26,8 @@ Turn one planning prompt into a conducted inquiry and decision freeze with three
   staged delivery, trade-offs, risks, open decisions, and how success will be
   recognized. Use authored `chapters[]` to shape the narrative whenever the
   plan has more than one meaningful topic; do not force a long-form pack for a
-  genuinely small fix. Never write HTML or CSS yourself; wireframes stay
-  textual unless the user provides or requests images.
+  genuinely small fix. Never hand-author the plan HTML or its CSS; plan
+  wireframes stay textual unless the user provides or requests images.
 - `agent-plan.md` is a Markdown execution handoff, not a copy of the human
   narrative or the JSON. Include goal and non-goals, decisions and constraints,
   ordered implementation steps with relevant paths, dependencies, definition
@@ -169,6 +173,8 @@ open: <n>
 ```
 
 `COUNCIL_REQUIRED` is the phase-worker handoff in council-integration.md.
+
+Standalone client PDF mode: also report the PDF outcome per [references/client-pdf.md](references/client-pdf.md).
 
 Standalone: at most 15 lines (status, depth and its rationale, one-line
 thesis and step count, council skip reason or result, residuals, blockers,

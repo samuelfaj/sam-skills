@@ -6,7 +6,7 @@
 }
 html,
 body {
-  background: #fff;
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 10.5pt;
@@ -225,6 +225,20 @@ figcaption {
 .cover .meta {
   font-size: 10pt;
   color: var(--muted);
+}
+.cover-visual .cover-in {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(82mm, 1fr));
+  align-content: center;
+  align-items: center;
+  gap: 12mm;
+}
+.cover-visual .brand,
+.cover-visual .sub {
+  margin-bottom: 7mm;
+}
+.cover-visual img {
+  max-height: 105mm;
 }
 
 /* Text pages */
