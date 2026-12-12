@@ -49,6 +49,8 @@ PLACEHOLDER_MARKERS = (
     "${",
 )
 
+REFERENCE_PATTERN = re.compile(r"(?:var|local|module|data|process\.env|config|os\.environ)\.|\$\{?[a-z_][a-z0-9_]*")
+
 SENSITIVE_FILE_NAMES = {
     ".env",
     "credentials",
@@ -872,8 +874,12 @@ def secret_like(text: str) -> bool:
     for pattern in SECRET_PATTERNS:
         for match in pattern.finditer(text):
             candidate = match.group(0).lower()
-            if not any(marker in candidate for marker in PLACEHOLDER_MARKERS):
-                return True
+            if any(marker in candidate for marker in PLACEHOLDER_MARKERS):
+                continue
+            # A reference to a variable or config value is not a literal secret.
+            if REFERENCE_PATTERN.search(candidate):
+                continue
+            return True
     return False
 
 

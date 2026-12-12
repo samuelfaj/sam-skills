@@ -26,6 +26,10 @@ def main() -> int:
         ("a real-looking API key is a secret", 'API_KEY: "aB3dE5gH7jK9mN1pQ2rS4tU6"', True),
         ("a real-looking password is a secret", "password = 'hunter2hunter2hunter2'", True),
         ("a private key block is a secret", "-----BEGIN OPENSSH PRIVATE KEY-----", True),
+        ("a Terraform variable reference is not a secret", "password = var.grafana_admin_password_ssm_name", False),
+        ("an SSM parameter name is not a secret", 'api_key = var.grafana_alert_webhook_api_key_ssm_name', False),
+        ("a config reference is not a secret", "token = config.ZITADEL_IMPERSONATION_CLIENT_ID", False),
+        ("an env reference is not a secret", 'Token = "$GRAFANA_SENTRY_AUTH_TOKEN"', False),
         ("a URL with placeholder credentials is not a secret", "https://example-user:example-pass@host/x", False),
         ("a URL with non-placeholder credentials is a secret", "https://svc:hunter2hunter2@host/x", True),
     ]
