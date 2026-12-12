@@ -41,6 +41,11 @@ the requested behavior.
 - `sam-task-creator`: turn a request or plan into evidence-backed tasks with
   testable acceptance criteria and dependencies. `/sam-task-creator` drafts a
   backlog; add an explicit tracker and project to publish it.
+- `sam-ci-optimize`: speed up CI by moving a JS/TS repo to Bun (canary 1.5 until
+  1.5 is stable): `bun test`, `bun check -i`, `bun lint`, `bun fmt`, optional
+  `bun compile --aot`, with a parity gate per migration, time-balanced shards,
+  diff-scoped PR tests, one app build per process and parallel lint, typecheck,
+  build and test jobs, proven against a measured baseline.
 - `sam-create-feature`: deliver a new capability from frozen requirements to
   validated behavior proof.
 - `sam-fix-bug`: reproduce, diagnose, minimally repair, and regression-test
