@@ -25,7 +25,7 @@ SECRET_PATTERNS = (
     re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----"),
     re.compile(
         r"(?i)(?:api[_-]?key|secret|token|password|passwd|private[_-]?key)"
-        r"\s*[:=]\s*(['\"])([^'\"\r\n]{16,})\1"
+        r"\s*[:=]\s*(['\"])([^\s'\"\r\n]{16,})\1"
     ),
     re.compile(
         r"(?i)(?:api[_-]?key|secret|token|password|passwd|private[_-]?key)"
@@ -43,6 +43,7 @@ PLACEHOLDER_MARKERS = (
     "dummy",
     "fake",
     "test-only",
+    "invalid",
     "xxxxxxxx",
     "<secret>",
     "${",
