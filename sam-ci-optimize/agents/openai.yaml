@@ -1,4 +1,4 @@
 interface:
   display_name: "Sam CI Optimize"
-  short_description: "Move CI to Bun and cut pipeline time with measured proof"
+  short_description: "Move GitHub or GitLab CI to Bun and cut pipeline time with measured proof"
   default_prompt: "Use $sam-ci-optimize to audit this repo's CI, migrate tests, typecheck, lint and format to Bun behind parity gates, parallelize and shard the pipeline, and prove the gain against a measured baseline."
