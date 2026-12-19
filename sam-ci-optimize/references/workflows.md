@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: canary }
+        with: { bun-version: "1.5.x" }
       - run: bun install --frozen-lockfile
       - run: bun lint --no-script <dirs>
       - run: bun fmt --check
@@ -47,7 +47,7 @@ workflow:
 stages: [test, deploy]
 
 .bun:
-  image: oven/bun:canary-alpine
+  image: oven/bun:1.5-alpine
   before_script:
     - bun install --frozen-lockfile
 
@@ -155,8 +155,8 @@ Retry the failed job once: `glab api -X POST projects/<enc>/jobs/<id>/retry`. Re
 ## Report template
 - Table: per job and whole pipeline, baseline versus new wall time (`duration`) and job `duration`, with the run ids. Note run-to-run variance (same job varied about ±20% between identical runs); attribute gains only when beyond noise.
 - Migrations: each tool, the gate, the test or finding counts before and after, and the stability runs.
-- Not migrated and why: backend or Vitest coverage gate, `compile --aot` for web apps, anything with an unsupported plugin.
-- Open risks: floating `canary` tag, flaky tests, duplicated suites.
+- Not migrated and why: everything JS/TS goes to Bun unless Bun lacks it. Known exceptions: Vitest coverage thresholds (statements/branches/functions/lines split), Playwright browser E2E, browser features Bun does not implement (for example `vitest/config`, Vitest browser mode), `compile --aot` for web apps. Name each one and the parity check that proved Bun could not do it.
+- Open risks: floating `1.5.x` tag, flaky tests, duplicated suites.
 - Retries recorded.
 - State plainly if no green run was observed.
 
